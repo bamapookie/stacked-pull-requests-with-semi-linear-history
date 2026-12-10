@@ -7,6 +7,7 @@ on:
     branches: ['**'] # every PR in a stack, whatever its direct base
   push:
     branches: [main]
+  merge_group:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -68,7 +69,7 @@ jobs:
 
   verdict:
     needs: [gate, unit, integration]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
