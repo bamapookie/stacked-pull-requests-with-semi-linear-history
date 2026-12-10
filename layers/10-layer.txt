@@ -1,1 +1,2 @@
 layer 10
+FAIL: deliberate failure for the red-verdict test
