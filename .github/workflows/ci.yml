@@ -29,6 +29,7 @@ jobs:
       head: ${{ steps.gate.outputs.head }}
       tree: ${{ steps.gate.outputs.tree }}
       role: ${{ steps.gate.outputs.role }}
+      stack_base: ${{ steps.gate.outputs.stack_base }}
       want_unit: ${{ steps.gate.outputs.want_unit }}
       run_unit: ${{ steps.gate.outputs.run_unit }}
       reuse_unit: ${{ steps.gate.outputs.reuse_unit }}
@@ -38,7 +39,7 @@ jobs:
       reuse_integration: ${{ steps.gate.outputs.reuse_integration }}
       reason_integration: ${{ steps.gate.outputs.reason_integration }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           sparse-checkout: .github/scripts
@@ -52,7 +53,7 @@ jobs:
     if: needs.gate.outputs.run_unit == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ needs.gate.outputs.head }} # the head commit, not the merge ref
       - run: ./test.sh unit
@@ -62,7 +63,7 @@ jobs:
     if: needs.gate.outputs.run_integration == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ needs.gate.outputs.head }}
       - run: ./test.sh integration
@@ -72,7 +73,7 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           sparse-checkout: .github/scripts
