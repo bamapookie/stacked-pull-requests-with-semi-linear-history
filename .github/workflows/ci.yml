@@ -19,7 +19,7 @@ permissions:
   statuses: write
 
 env:
-  SUITES: unit=every integration=edges
+  SUITES: unit=every integration=edges smoke=always
   STATUS_PREFIX: ci-pass/
 
 jobs:
@@ -38,6 +38,10 @@ jobs:
       run_integration: ${{ steps.gate.outputs.run_integration }}
       reuse_integration: ${{ steps.gate.outputs.reuse_integration }}
       reason_integration: ${{ steps.gate.outputs.reason_integration }}
+      want_smoke: ${{ steps.gate.outputs.want_smoke }}
+      run_smoke: ${{ steps.gate.outputs.run_smoke }}
+      reuse_smoke: ${{ steps.gate.outputs.reuse_smoke }}
+      reason_smoke: ${{ steps.gate.outputs.reason_smoke }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -68,8 +72,15 @@ jobs:
           ref: ${{ needs.gate.outputs.head }}
       - run: ./test.sh integration
 
+  smoke:
+    needs: gate
+    if: needs.gate.outputs.run_smoke == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: date -u # stands in for a suite that reads inputs outside the tree
+
   verdict:
-    needs: [gate, unit, integration]
+    needs: [gate, unit, integration, smoke]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
